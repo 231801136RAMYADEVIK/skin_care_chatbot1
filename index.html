@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SkinCare AI</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    width:400px;
+    max-width:90%;
+    background:#1e293b;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+}
+
+input{
+    width:90%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+}
+
+button{
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    background:#22c55e;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#16a34a;
+}
+
+.nav{
+    margin:10px 0;
+}
+
+#chatbox{
+    height:260px;
+    overflow-y:auto;
+    background:#0f172a;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.user{
+    text-align:right;
+    color:#22c55e;
+    margin:5px;
+}
+
+.bot{
+    text-align:left;
+    color:#60a5fa;
+    margin:5px;
+}
+
+.input-area{
+    display:flex;
+}
+.input-area input{
+    flex:1;
+}
+
+.clear-btn{
+    background:#ef4444;
+}
+.clear-btn:hover{
+    background:#dc2626;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div id="loginPage">
+        <h2>🌿 SkinCare AI</h2>
+        <input id="username" placeholder="Username">
+        <input id="password" type="password" placeholder="Password">
+        <button onclick="signup()">Signup</button>
+        <button onclick="login()">Login</button>
+    </div>
+
+    <!-- APP -->
+    <div id="appPage" style="display:none;">
+        <h2>🌿 SkinCare AI</h2>
+
+        <div class="nav">
+            <button onclick="showHome()">🏠 Home</button>
+            <button onclick="showChat()">💬 Chatbot</button>
+            <button onclick="clearChat()" class="clear-btn">🗑 Clear</button>
+            <button onclick="logout()">🚪 Logout</button>
+        </div>
+
+        <div id="homeSection">
+            <h3>Welcome 👋</h3>
+            <p>Ask skincare questions in chatbot</p>
+        </div>
+
+        <div id="chatSection" style="display:none;">
+            <div id="chatbox"></div>
+
+            <div class="input-area">
+                <input id="message" placeholder="Ask about skin..." onkeypress="handleEnter(event)">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+// SIGNUP
+function signup(){
+    let u = document.getElementById("username").value.trim();
+    let p = document.getElementById("password").value.trim();
+
+    if(!u || !p){
+        alert("Fill all fields");
+        return;
+    }
+
+    localStorage.setItem("user", u);
+    localStorage.setItem("pass", p);
+
+    alert("Signup successful!");
+}
+
+// LOGIN
+function login(){
+    let u = document.getElementById("username").value.trim();
+    let p = document.getElementById("password").value.trim();
+
+    if(u === localStorage.getItem("user") &&
+       p === localStorage.getItem("pass")){
+        
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("appPage").style.display = "block";
+    }
+    else{
+        alert("Invalid credentials");
+    }
+}
+
+// LOGOUT
+function logout(){
+    document.getElementById("appPage").style.display = "none";
+    document.getElementById("loginPage").style.display = "block";
+}
+
+// NAVIGATION
+function showHome(){
+    document.getElementById("homeSection").style.display = "block";
+    document.getElementById("chatSection").style.display = "none";
+}
+
+function showChat(){
+    document.getElementById("homeSection").style.display = "none";
+    document.getElementById("chatSection").style.display = "block";
+
+    if(document.getElementById("chatbox").innerHTML === ""){
+        addMessage("Hello 👋 I am your SkinCare Assistant. Ask me anything!", "bot");
+    }
+}
+
+// ENTER KEY
+function handleEnter(e){
+    if(e.key === "Enter"){
+        sendMessage();
+    }
+}
+
+// SEND MESSAGE
+function sendMessage(){
+    let input = document.getElementById("message");
+    let text = input.value.trim();
+
+    if(!text) return;
+
+    addMessage(text, "user");
+
+    setTimeout(()=>{
+        let reply = getBotReply(text);
+        addMessage(reply, "bot");
+    }, 400);
+
+    input.value = "";
+}
+
+// ADD MESSAGE
+function addMessage(text, type){
+    let div = document.createElement("div");
+    div.className = type;
+    div.innerText = text;
+
+    let box = document.getElementById("chatbox");
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+// CLEAR CHAT
+function clearChat(){
+    document.getElementById("chatbox").innerHTML = "";
+}
+
+// SMART BOT LOGIC
+function getBotReply(msg){
+    msg = msg.toLowerCase();
+
+    if(msg.includes("hi") || msg.includes("hello")){
+        return "Hello 👋 Tell me your skin concern!";
+    }
+
+    if(msg.includes("thank") || msg.includes("thanks")){
+        return "You're welcome 😊✨ Keep taking care of your skin! I'm always here to help 💚";
+    }
+
+    if(msg.includes("acne") || msg.includes("pimple")){
+        return "For acne:\n• Use salicylic acid cleanser\n• Avoid touching face\n• Use oil-free moisturizer\n• Apply sunscreen daily\n\n⚠️ Precautions:\n• Do not pop pimples\n• Avoid oily foods\n• Keep pillow covers clean";
+    }
+
+    if(msg.includes("oily")){
+        return "For oily skin:\n• Use gel-based moisturizer\n• Foaming face wash\n• Avoid heavy creams\n• Use non-comedogenic sunscreen\n\n⚠️ Precautions:\n• Don’t overwash face\n• Avoid harsh scrubs\n• Keep skin hydrated";
+    }
+
+    if(msg.includes("dry")){
+        return "For dry skin:\n• Use hydrating cleanser\n• Apply thick moisturizer\n• Avoid hot showers\n• Use hyaluronic acid\n\n⚠️ Precautions:\n• Don’t skip moisturizer\n• Avoid alcohol-based products\n• Drink enough water";
+    }
+
+    if(msg.includes("sensitive")){
+        return "For sensitive skin:\n• Use fragrance-free products\n• Patch test new products\n\n⚠️ Precautions:\n• Avoid harsh chemicals\n• Don’t try too many products at once";
+    }
+
+    if(msg.includes("routine")){
+        return "Basic skincare routine:\n\nMorning:\nCleanser → Moisturizer → Sunscreen\n\nNight:\nCleanser → Treatment → Moisturizer\n\n⚠️ Precautions:\n• Be consistent daily\n• Don’t mix too many products\n• Always remove makeup before sleep";
+    }
+
+    if(msg.includes("dark") || msg.includes("spots") || msg.includes("pigmentation")){
+        return "For dark spots:\n• Use Vitamin C serum\n• Apply sunscreen daily\n• Try niacinamide\n• Be consistent!\n\n⚠️ Precautions:\n• Avoid direct sun exposure\n• Don’t pick skin\n• Use gentle products";
+    }
+
+    if(msg.includes("sunscreen")){
+        return "Use SPF 30+ sunscreen daily ☀️\nReapply every 2-3 hours\n\n⚠️ Precautions:\n• Apply 15 mins before sun\n• Don’t skip indoors\n• Reapply after sweating";
+    }
+
+    return "I can help with acne, oily skin, dry skin, routine, sunscreen and more 😊";
+}
+
+</script>
+
+</body>
+</html>
